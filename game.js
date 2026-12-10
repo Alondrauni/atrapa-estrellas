@@ -1,5 +1,5 @@
 // =====================================================
-//  ATRAPA ESTRELLAS - Juego móvil en HTML5 Canvas
+//  CATCH STARS - Juego móvil en HTML5 Canvas
 //  Estados: menu, instrucciones, records, jugando,
 //           pausa, gameover, victoria
 // =====================================================
@@ -733,7 +733,7 @@ function textoBrillo(t, x, y, tam, color, brillo) {
 function pantallaMenu() {
   const cx = W / 2;
   const flota = Math.sin(tiempo * 2) * 8;           // el título sube y baja
-  const tamTitulo = Math.min(64, W * 0.15);
+  const tamTitulo = Math.min(78, W * 0.21);   // el nombre es corto, se puede ver más grande
   const anchoBtn = Math.min(280, W * 0.75);
   const altoBtn = 62;
 
@@ -741,8 +741,8 @@ function pantallaMenu() {
   dibujarEstrella(cx, H * 0.14 + flota, Math.min(48, W * 0.12), Math.sin(tiempo) * 0.25);
 
   // Título centrado en dos líneas
-  textoBrillo("ATRAPA", cx, H * 0.26 + flota, tamTitulo, COLOR.blanco, COLOR.cian);
-  textoBrillo("ESTRELLAS", cx, H * 0.26 + tamTitulo * 0.95 + flota, tamTitulo, COLOR.amarillo, COLOR.naranja);
+  textoBrillo("CATCH", cx, H * 0.26 + flota, tamTitulo, COLOR.blanco, COLOR.cian);
+  textoBrillo("STARS", cx, H * 0.26 + tamTitulo * 0.95 + flota, tamTitulo, COLOR.amarillo, COLOR.naranja);
 
   // Tarjeta de la mejor puntuación
   const anchoCard = Math.min(280, W * 0.75);
