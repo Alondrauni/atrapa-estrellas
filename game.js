@@ -437,8 +437,8 @@ function pedirNombre(alTerminar) {
   fondo.innerHTML =
     '<div class="nombre-tarjeta">' +
     '<div class="nombre-estrella">★</div>' +
-    '<h2>¡Bienvenido!</h2>' +
-    '<p>¿Cómo te llamas?</p>' +
+    '<h2>' + (nombreJugador ? "¡Hola de nuevo!" : "¡Bienvenido!") + '</h2>' +
+    '<p>' + (nombreJugador ? "Confirma tu nombre o escribe otro" : "¿Cómo te llamas?") + '</p>' +
     '<input class="nombre-input" type="text" maxlength="12" placeholder="Tu nombre" autocomplete="off" spellcheck="false">' +
     '<button class="nombre-boton" type="button">¡A jugar!</button>' +
     '</div>';
@@ -447,16 +447,23 @@ function pedirNombre(alTerminar) {
 
   const input = fondo.querySelector("input");
   const boton = fondo.querySelector("button");
+  input.value = nombreJugador;           // muestra el último nombre usado
+  function cerrar() {
+    fondo.remove();
+    dialogoNombre = null;
+  }
   function confirmar() {
     nombreJugador = input.value.trim().slice(0, 12).trim() || "Jugador";
     guardar("nombre", nombreJugador);
-    fondo.remove();
-    dialogoNombre = null;
+    iniciarAudio();                      // el toque en el botón también activa el sonido
+    cerrar();
     alTerminar();
   }
   boton.addEventListener("click", confirmar);
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") confirmar(); });
-  setTimeout(() => input.focus(), 60);
+  // Tocar fuera de la tarjeta cierra la ventana (solo si ya hay un nombre guardado)
+  fondo.addEventListener("click", (e) => { if (e.target === fondo && nombreJugador) cerrar(); });
+  setTimeout(() => { input.focus(); input.select(); }, 60);
 }
 
 function iniciarPartida() {
@@ -769,6 +776,9 @@ function pantallaMenu() {
   dibujarBoton("▶  JUGAR", x, y0, anchoBtn, altoBtn, iniciarPartida);
   dibujarBoton("CÓMO JUGAR", x, y0 + paso, anchoBtn, altoBtn, () => { estado = "instrucciones"; }, COLOR.cian, "#2a8bd6");
   dibujarBoton("RÉCORDS", x, y0 + paso * 2, anchoBtn, altoBtn, () => { estado = "records"; }, COLOR.rosa, "#c2338f");
+  // Nombre del jugador (al tocarlo se puede cambiar)
+  dibujarBoton("👤 " + (nombreJugador ? nombreJugador.slice(0, 10) : "Nombre"), 16, 16, 160, 44,
+               () => pedirNombre(() => {}), COLOR.cian, "#2a8bd6");
   dibujarBotonesSuperiores(false);
 }
 
@@ -925,3 +935,6 @@ if (document.fonts && document.fonts.load) {
 } else {
   requestAnimationFrame(bucle);
 }
+
+// Al entrar al juego se pide (o confirma) el nombre del jugador
+pedirNombre(() => {});
