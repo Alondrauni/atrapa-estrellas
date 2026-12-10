@@ -448,12 +448,17 @@ function pedirNombre(alTerminar) {
   const input = fondo.querySelector("input");
   const boton = fondo.querySelector("button");
   input.value = nombreJugador;           // muestra el último nombre usado
+
+  // Nombre tal como quedaría guardado
+  function nombreEscrito() {
+    return input.value.trim().slice(0, 12).trim() || "Jugador";
+  }
   function cerrar() {
     fondo.remove();
     dialogoNombre = null;
   }
   function confirmar() {
-    nombreJugador = input.value.trim().slice(0, 12).trim() || "Jugador";
+    nombreJugador = nombreEscrito();
     guardar("nombre", nombreJugador);
     iniciarAudio();                      // el toque en el botón también activa el sonido
     cerrar();
@@ -751,23 +756,28 @@ function pantallaMenu() {
   textoBrillo("CATCH", cx, H * 0.26 + flota, tamTitulo, COLOR.blanco, COLOR.cian);
   textoBrillo("STARS", cx, H * 0.26 + tamTitulo * 0.95 + flota, tamTitulo, COLOR.amarillo, COLOR.naranja);
 
-  // Tarjeta de la mejor puntuación
-  const anchoCard = Math.min(280, W * 0.75);
+  // Tarjeta encima de los botones: JUGADOR (toca para cambiarlo) | MEJOR PUNTUACIÓN
+  const anchoCard = Math.min(300, W * 0.82);
+  const xCard = cx - anchoCard / 2;
   const yCard = H * 0.44;
+  const mitad = anchoCard / 2;
   ctx.fillStyle = "rgba(255,255,255,0.10)";
-  rectRedondeado(cx - anchoCard / 2, yCard, anchoCard, 64, 18);
+  rectRedondeado(xCard, yCard, anchoCard, 64, 18);
   ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,0.25)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,0.7)";
-  ctx.font = `400 15px ${FUENTE}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("🏆  MEJOR PUNTUACIÓN", cx, yCard + 20);
-  ctx.fillStyle = COLOR.blanco;
-  ctx.font = `700 28px ${FUENTE}`;
-  ctx.fillText(highScore, cx, yCard + 50);
+  ctx.beginPath();                       // línea que separa las dos mitades
+  ctx.moveTo(cx, yCard + 12);
+  ctx.lineTo(cx, yCard + 52);
+  ctx.stroke();
+
+  texto("JUGADOR ✎", xCard + mitad / 2, yCard + 19, 14, "rgba(255,255,255,0.7)", "center", 400);
+  texto(nombreJugador || "—", xCard + mitad / 2, yCard + 43, 24, COLOR.cian, "center", 700, mitad - 16);
+  texto("🏆 MEJOR", cx + mitad / 2, yCard + 19, 14, "rgba(255,255,255,0.7)", "center", 400);
+  texto(String(highScore), cx + mitad / 2, yCard + 43, 26, COLOR.blanco, "center", 700, mitad - 16);
+  // La mitad izquierda es un botón invisible para cambiar de jugador
+  botones.push({ x: xCard, y: yCard, ancho: mitad, alto: 64, accion: () => pedirNombre(() => {}) });
 
   // Botones
   const x = cx - anchoBtn / 2;
@@ -776,9 +786,6 @@ function pantallaMenu() {
   dibujarBoton("▶  JUGAR", x, y0, anchoBtn, altoBtn, iniciarPartida);
   dibujarBoton("CÓMO JUGAR", x, y0 + paso, anchoBtn, altoBtn, () => { estado = "instrucciones"; }, COLOR.cian, "#2a8bd6");
   dibujarBoton("RÉCORDS", x, y0 + paso * 2, anchoBtn, altoBtn, () => { estado = "records"; }, COLOR.rosa, "#c2338f");
-  // Nombre del jugador (al tocarlo se puede cambiar)
-  dibujarBoton("👤 " + (nombreJugador ? nombreJugador.slice(0, 10) : "Nombre"), 16, 16, 160, 44,
-               () => pedirNombre(() => {}), COLOR.cian, "#2a8bd6");
   dibujarBotonesSuperiores(false);
 }
 
