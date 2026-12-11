@@ -681,17 +681,26 @@ function pantallaMenu() {
   textoBrillo("CATCH", cx, H * 0.26 + flota, tamTitulo, COLOR.blanco, COLOR.cian);
   textoBrillo("STARS", cx, H * 0.26 + tamTitulo * 0.95 + flota, tamTitulo, COLOR.amarillo, COLOR.naranja);
 
-  // Tarjeta de la mejor puntuación
-  const anchoCard = Math.min(280, W * 0.75);
+  // Tarjeta de puntuaciones: ACTUAL (última partida) | MEJOR
+  const anchoCard = Math.min(300, W * 0.82);
+  const xCard = cx - anchoCard / 2;
   const yCard = H * 0.44;
+  const mitad = anchoCard / 2;
   ctx.fillStyle = "rgba(255,255,255,0.10)";
-  rectRedondeado(cx - anchoCard / 2, yCard, anchoCard, 64, 18);
+  rectRedondeado(xCard, yCard, anchoCard, 64, 18);
   ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,0.25)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  texto("🏆  MEJOR PUNTUACIÓN", cx, yCard + 19, 15, "rgba(255,255,255,0.7)", "center", 400);
-  texto(String(highScore), cx, yCard + 44, 28, COLOR.blanco, "center", 700);
+  ctx.beginPath();                       // línea que separa las dos mitades
+  ctx.moveTo(cx, yCard + 12);
+  ctx.lineTo(cx, yCard + 52);
+  ctx.stroke();
+
+  texto("⭐ ACTUAL", xCard + mitad / 2, yCard + 19, 14, "rgba(255,255,255,0.7)", "center", 400);
+  texto(String(puntos), xCard + mitad / 2, yCard + 43, 28, COLOR.amarillo, "center", 700, mitad - 16);
+  texto("🏆 MEJOR", cx + mitad / 2, yCard + 19, 14, "rgba(255,255,255,0.7)", "center", 400);
+  texto(String(highScore), cx + mitad / 2, yCard + 43, 28, COLOR.blanco, "center", 700, mitad - 16);
 
   // Botones
   const x = cx - anchoBtn / 2;
