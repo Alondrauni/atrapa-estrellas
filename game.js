@@ -48,7 +48,7 @@ function guardar(clave, valor) {
   }
 }
 
-let records = leer("records", []);       // [{nombre, puntos}, ...] top 5
+let records = leer("records", []);       // [{puntos,nivel}, ...] top 5
 let silenciado = leer("silenciado", false);
 let highScore = records.length ? records[0].puntos : 0;
 
