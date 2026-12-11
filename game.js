@@ -31,7 +31,7 @@ const META_PUNTOS = 200;   // estrellas necesarias para ganar
 const MAX_VIDAS = 5;       // vidas al empezar (y máximo posible)
 
 // ===== PERSISTENCIA (localStorage) =====
-// Guarda récords, nombre del jugador y preferencia de sonido
+// Guarda los récords (puntos y nivel) y la preferencia de sonido
 function leer(clave, porDefecto) {
   try {
     const v = localStorage.getItem(clave);
@@ -49,7 +49,6 @@ function guardar(clave, valor) {
 }
 
 let records = leer("records", []);       // [{nombre, puntos}, ...] top 5
-let nombreJugador = leer("nombre", "");
 let silenciado = leer("silenciado", false);
 let highScore = records.length ? records[0].puntos : 0;
 
@@ -402,85 +401,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 // ===== FLUJO DE LA PARTIDA =====
-// Ventana para pedir el nombre (estilo del juego, en lugar del prompt del navegador)
-let dialogoNombre = null;
-function pedirNombre(alTerminar) {
-  if (dialogoNombre) return;
-  if (!document.getElementById("estilo-nombre")) {
-    const st = document.createElement("style");
-    st.id = "estilo-nombre";
-    st.textContent = `
-      .nombre-fondo{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
-        padding:20px;background:rgba(11,16,38,.72);backdrop-filter:blur(6px);
-        font-family:Fredoka,Arial,sans-serif;animation:nombre-entra .25s ease-out}
-      .nombre-tarjeta{width:min(340px,100%);text-align:center;padding:26px 24px;border-radius:28px;color:#fff;
-        background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
-        border:1.5px solid rgba(255,255,255,.28);
-        box-shadow:0 0 40px rgba(77,225,255,.25),0 20px 50px rgba(0,0,0,.45)}
-      .nombre-estrella{font-size:46px;line-height:1;color:#ffd93d;text-shadow:0 0 18px #ff9f1c;margin-bottom:6px}
-      .nombre-tarjeta h2{font-size:30px;font-weight:700;color:#ffd93d;text-shadow:0 0 18px rgba(255,159,28,.8);margin-bottom:4px}
-      .nombre-tarjeta p{font-size:18px;color:rgba(255,255,255,.8);margin-bottom:18px}
-      .nombre-input{width:100%;padding:14px 18px;font:600 20px Fredoka,Arial,sans-serif;text-align:center;color:#fff;
-        background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.3);border-radius:999px;outline:none;
-        margin-bottom:18px;transition:border-color .2s,box-shadow .2s}
-      .nombre-input::placeholder{color:rgba(255,255,255,.45)}
-      .nombre-input:focus{border-color:#4de1ff;box-shadow:0 0 18px rgba(77,225,255,.55)}
-      .nombre-boton{width:100%;padding:14px;font:700 22px Fredoka,Arial,sans-serif;color:#0b1026;border:none;
-        border-radius:999px;cursor:pointer;background:linear-gradient(#ffd93d,#ff9f1c);
-        box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 20px rgba(255,217,61,.55)}
-      .nombre-boton:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 20px rgba(255,217,61,.55)}
-      @keyframes nombre-entra{from{opacity:0}to{opacity:1}}`;
-    document.head.appendChild(st);
-  }
-  const fondo = document.createElement("div");
-  fondo.className = "nombre-fondo";
-  fondo.innerHTML =
-    '<div class="nombre-tarjeta">' +
-    '<div class="nombre-estrella">★</div>' +
-    '<h2>' + (nombreJugador ? "¡Hola de nuevo!" : "¡Bienvenido!") + '</h2>' +
-    '<p>' + (nombreJugador ? "Confirma tu nombre o escribe otro" : "¿Cómo te llamas?") + '</p>' +
-    '<input class="nombre-input" type="text" maxlength="12" placeholder="Tu nombre" autocomplete="off" spellcheck="false">' +
-    '<button class="nombre-boton" type="button">¡A jugar!</button>' +
-    '</div>';
-  document.body.appendChild(fondo);
-  dialogoNombre = fondo;
-
-  const input = fondo.querySelector("input");
-  const boton = fondo.querySelector("button");
-  input.value = nombreJugador;           // muestra el último nombre usado
-
-  // Nombre tal como quedaría guardado
-  function nombreEscrito() {
-    return input.value.trim().slice(0, 12).trim() || "Jugador";
-  }
-  function cerrar() {
-    fondo.remove();
-    dialogoNombre = null;
-  }
-  function confirmar() {
-    nombreJugador = nombreEscrito();
-    guardar("nombre", nombreJugador);
-    iniciarAudio();                      // el toque en el botón también activa el sonido
-    cerrar();
-    alTerminar();
-  }
-  boton.addEventListener("click", confirmar);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter") confirmar(); });
-  // Tocar fuera de la tarjeta cierra la ventana (solo si ya hay un nombre guardado)
-  fondo.addEventListener("click", (e) => { if (e.target === fondo && nombreJugador) cerrar(); });
-  setTimeout(() => { input.focus(); input.select(); }, 60);
-}
-
 function iniciarPartida() {
-  // La primera vez pide el nombre y luego empieza
-  if (!nombreJugador) {
-    pedirNombre(empezarPartida);
-    return;
-  }
-  empezarPartida();
-}
-
-function empezarPartida() {
   puntos = 0;
   vidas = MAX_VIDAS;
   nivel = 1;
@@ -503,7 +424,7 @@ function nivelDe(r) {
 function guardarRecord() {
   if (puntos <= 0) return;
   const anterior = highScore;
-  records.push({ nombre: nombreJugador, puntos: puntos, nivel: nivel });
+  records.push({ puntos: puntos, nivel: nivel });
   records.sort((a, b) => b.puntos - a.puntos);
   records = records.slice(0, 5);
   guardar("records", records);
@@ -756,28 +677,17 @@ function pantallaMenu() {
   textoBrillo("CATCH", cx, H * 0.26 + flota, tamTitulo, COLOR.blanco, COLOR.cian);
   textoBrillo("STARS", cx, H * 0.26 + tamTitulo * 0.95 + flota, tamTitulo, COLOR.amarillo, COLOR.naranja);
 
-  // Tarjeta encima de los botones: JUGADOR (toca para cambiarlo) | MEJOR PUNTUACIÓN
-  const anchoCard = Math.min(300, W * 0.82);
-  const xCard = cx - anchoCard / 2;
+  // Tarjeta de la mejor puntuación
+  const anchoCard = Math.min(280, W * 0.75);
   const yCard = H * 0.44;
-  const mitad = anchoCard / 2;
   ctx.fillStyle = "rgba(255,255,255,0.10)";
-  rectRedondeado(xCard, yCard, anchoCard, 64, 18);
+  rectRedondeado(cx - anchoCard / 2, yCard, anchoCard, 64, 18);
   ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,0.25)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.beginPath();                       // línea que separa las dos mitades
-  ctx.moveTo(cx, yCard + 12);
-  ctx.lineTo(cx, yCard + 52);
-  ctx.stroke();
-
-  texto("JUGADOR ✎", xCard + mitad / 2, yCard + 19, 14, "rgba(255,255,255,0.7)", "center", 400);
-  texto(nombreJugador || "—", xCard + mitad / 2, yCard + 43, 24, COLOR.cian, "center", 700, mitad - 16);
-  texto("🏆 MEJOR", cx + mitad / 2, yCard + 19, 14, "rgba(255,255,255,0.7)", "center", 400);
-  texto(String(highScore), cx + mitad / 2, yCard + 43, 26, COLOR.blanco, "center", 700, mitad - 16);
-  // La mitad izquierda es un botón invisible para cambiar de jugador
-  botones.push({ x: xCard, y: yCard, ancho: mitad, alto: 64, accion: () => pedirNombre(() => {}) });
+  texto("🏆  MEJOR PUNTUACIÓN", cx, yCard + 19, 15, "rgba(255,255,255,0.7)", "center", 400);
+  texto(String(highScore), cx, yCard + 44, 28, COLOR.blanco, "center", 700);
 
   // Botones
   const x = cx - anchoBtn / 2;
@@ -850,9 +760,9 @@ function pantallaRecords() {
     records.forEach((r, i) => {
       const fy = y + 110 + i * 42;
       const color = i === 0 ? COLOR.amarillo : COLOR.blanco;
-      texto(`${i + 1}. ${r.nombre}`, x + 24, fy, 20, color, "left", 600, w - 180);
-      texto(`Nivel ${nivelDe(r)}`, x + w - 96, fy, 16, COLOR.cian, "right", 600);
-      texto(String(r.puntos), x + w - 24, fy, 20, color, "right");
+      texto(`${i + 1}.`, x + 28, fy, 22, color, "left");
+      texto(`Nivel ${nivelDe(r)}`, x + w / 2, fy, 20, COLOR.cian, "center", 600);
+      texto(`${r.puntos} pts`, x + w - 28, fy, 20, color, "right");
     });
   }
 
@@ -942,6 +852,3 @@ if (document.fonts && document.fonts.load) {
 } else {
   requestAnimationFrame(bucle);
 }
-
-// Al entrar al juego se pide (o confirma) el nombre del jugador
-pedirNombre(() => {});
