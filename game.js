@@ -571,6 +571,10 @@ function dibujarHUD() {
     dibujarCorazon(m + 10 + i * 26, 94, 9);
   }
   ctx.globalAlpha = 1;
+
+  // Mejor puntuación a la vista durante la partida (se pone amarilla si la estás superando)
+  const mejor = Math.max(highScore, puntos);
+  texto(`🏆 Mejor: ${mejor}`, W - 16, 84, 18, puntos > highScore ? COLOR.amarillo : COLOR.blanco, "right", 600);
 }
 
 function dibujarBotonesSuperiores(conPausa) {
